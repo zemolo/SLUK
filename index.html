@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zem Treck UKR v0.2 — Impostazioni</title>
+  <style>
+    :root {
+      --bg: #141619;
+      --card: #20242a;
+      --text: #f3f5f7;
+      --muted: #aab2bd;
+      --ukr-blue: #0057b7;
+      --ukr-yellow: #ffd700;
+      --border: #323842;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 36px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .header {
+      border-left: 5px solid var(--ukr-yellow);
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--ukr-yellow);
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .row-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .row-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--ukr-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      background: var(--ukr-blue);
+      color: var(--ukr-yellow);
+      cursor: pointer;
+    }
+    .btn:active {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Zem Treck UKR — v0.2</h1>
+      <p>Configurazione quadrante Pebble</p>
+    </div>
+
+    <label class="row" for="show_tryzub">
+      <div>
+        <div class="row-title">Mostra Tryzub (emblema)</div>
+        <div class="row-desc">Visualizza l'emblema giallo in alto (nascosto in Quick View)</div>
+      </div>
+      <input id="show_tryzub" type="checkbox">
+    </label>
+
+    <label class="row" for="show_battery_bar">
+      <div>
+        <div class="row-title">Barra batteria a sinistra</div>
+        <div class="row-desc">Mostra l'indicatore verticale di carica lungo il bordo sinistro</div>
+      </div>
+      <input id="show_battery_bar" type="checkbox">
+    </label>
+
+    <button id="save_btn" class="btn" type="button">Salva impostazioni</button>
+  </div>
+
+  <script>
+    function getQueryParam(name) {
+      var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+      return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : null;
+    }
+
+    // Legge i valori correnti passati nell'URL da pkjs/index.js così le spunte partono dallo stato reale
+    (function initForm() {
+      var tryzubParam = getQueryParam('show_tryzub');
+      var batParam = getQueryParam('show_battery_bar');
+
+      document.getElementById('show_tryzub').checked =
+        tryzubParam !== null ? (tryzubParam === '1' || tryzubParam === 'true') : true;
+
+      document.getElementById('show_battery_bar').checked =
+        batParam !== null ? (batParam === '1' || batParam === 'true') : true;
+    })();
+
+    // Al click su "Salva impostazioni", chiude la pagina inviando i dati a PebbleKit JS
+    document.getElementById('save_btn').addEventListener('click', function() {
+      var payload = {
+        show_tryzub: document.getElementById('show_tryzub').checked,
+        show_battery_bar: document.getElementById('show_battery_bar').checked
+      };
+
+      var returnTo = getQueryParam('return_to') || 'pebblejs://close#';
+      window.location.href = returnTo + encodeURIComponent(JSON.stringify(payload));
+    });
+  </script>
+</body>
+</html>
